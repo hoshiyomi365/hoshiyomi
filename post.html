@@ -63,7 +63,7 @@
 <script src="assets/stars.js"></script>
 <script>
 "use strict";
-/* 投稿文生成 — monitor.py の generate_hoshiyomi_post と完全一致させること */
+/* 投稿文生成 — 順位は data/ranking.json、文面は monitor.py の generate_hoshiyomi_post に合わせる */
 const BASE = "https://hoshiyomi365.com/";
 
 const SIGNS = [
@@ -110,12 +110,19 @@ function rankKey(seed, i) {
   return x >>> 0;
 }
 
-function genPost(now) {
+/* 今日の順位(星座番号の並び)。seiza.html と同じ data/ranking.json を使う */
+async function loadOrder(now) {
+  const p = n => String(n).padStart(2, "0");
+  const key = now.getFullYear() + "-" + p(now.getMonth() + 1) + "-" + p(now.getDate());
+  const res = await fetch("data/ranking.json", { cache: "no-cache" });
+  return (await res.json()).days[key].order;
+}
+
+function genPost(now, idx) {
   const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
   const wd = (now.getDay() + 6) % 7; // 月=0 … 日=6 (Python互換)
   const m = now.getMonth() + 1, d = now.getDate();
   if (wd <= 4) {
-    const idx = SIGNS.map((_, i) => i).sort((a, b) => rankKey(seed, b) - rankKey(seed, a));
     const medals = ["🥇", "🥈", "🥉"];
     const top3 = [0, 1, 2].map(r =>
       medals[r] + " " + SIGNS[idx[r]][1] + " " + SIGNS[idx[r]][0]).join("\n");
@@ -125,7 +132,7 @@ function genPost(now) {
   } else if (wd === 5) {
     const url = BASE + "aishou.html?utm_source=x&utm_medium=social&utm_campaign=aishou";
     return "今週もおつかれさまでした🌙\n週末は、気になるあの人との相性チェックはいかが?\n" +
-      "名前と生年月日だけで%診断できます💫\n\n#相性占い #星詠み\n" + url;
+      "名前と生年月日だけで診断できます💫\n\n#相性占い #星詠み\n" + url;
   } else {
     const t = TAROT[rankKey(seed, 200) % TAROT.length];
     const color = COLORS[rankKey(seed, 300) % COLORS.length];
@@ -136,13 +143,20 @@ function genPost(now) {
   }
 }
 
-(function () {
+(async function () {
   const now = new Date();
   const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
   document.getElementById("dateLabel").textContent =
     now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() +
     "日(" + WEEKDAYS[now.getDay()] + ")の分";
-  const text = genPost(now);
+  const isRank = now.getDay() >= 1 && now.getDay() <= 5;
+  let order = null;
+  try { if (isRank) order = await loadOrder(now); } catch (e) {
+    document.getElementById("preview").textContent = "今日の順位を読み込めませんでした。時間をおいて開き直してください。";
+    document.getElementById("postBtn").style.display = document.getElementById("copyBtn").style.display = "none";
+    return;
+  }
+  const text = genPost(now, order);
   document.getElementById("preview").textContent = text;
   document.getElementById("postBtn").href =
     "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);

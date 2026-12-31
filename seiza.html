@@ -23,81 +23,198 @@
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1296914636221586" crossorigin="anonymous"></script>
 <style>
-.rank-date {
-  text-align: center;
-  font-family: "Shippori Mincho", serif;
-  font-size: 16px;
-  color: var(--gold-soft);
-  letter-spacing: 0.2em;
-  margin-bottom: 22px;
-}
-.rank-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
-  margin-bottom: 12px;
-}
-.rank-badge {
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Shippori Mincho", serif;
-  font-size: 17px;
-  color: var(--gold);
-  border: 1px solid var(--card-border);
-  border-radius: 50%;
-  background: rgba(230, 198, 122, 0.08);
-}
-.rank-card.top1 .rank-badge {
-  background: linear-gradient(135deg, #f0d692, var(--gold-soft));
-  color: #1b1230;
-  box-shadow: 0 0 18px rgba(230, 198, 122, 0.5);
-}
-.rank-card.top2 .rank-badge, .rank-card.top3 .rank-badge {
-  background: rgba(230, 198, 122, 0.22);
-}
-.rank-body { flex: 1; min-width: 0; }
-.rank-sign {
-  font-family: "Shippori Mincho", serif;
-  font-size: 16px;
-  color: var(--gold);
-  letter-spacing: 0.08em;
-}
-.rank-sign .period { font-size: 11px; color: var(--text-dim); margin-left: 8px; letter-spacing: 0.05em; }
-.rank-stars { font-size: 13px; color: var(--gold); letter-spacing: 0.1em; margin: 3px 0 6px; }
-.rank-comment { font-size: 12.5px; line-height: 1.85; }
-.rank-lucky { font-size: 11.5px; color: var(--text-dim); margin-top: 5px; display: flex; align-items: center; gap: 6px; }
-.rank-lucky .swatch {
-  width: 12px; height: 12px; border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  display: inline-block;
-}
-.seiza-note { text-align: center; font-size: 12px; color: var(--text-dim); line-height: 1.9; margin: 20px 0; }
+.rank-date { text-align:center; font-family:"Shippori Mincho",serif; font-size:16px; color:var(--gold-soft); letter-spacing:.1em; }
+.sky h2, .how h2 { font-family:"Shippori Mincho",serif; font-size:17px; color:var(--gold); letter-spacing:.1em; margin-bottom:10px; }
+.sky p, .how p, .how li { font-size:14px; line-height:1.95; margin-bottom:8px; }
+.how ul { padding-left:1.3em; margin-bottom:8px; }
+.how .dim { color:var(--text-dim); font-size:12.5px; }
+.rank-card { display:flex; gap:14px; padding:18px; margin-bottom:12px; }
+.rank-side { flex:0 0 62px; text-align:center; }
+.rank-badge { width:48px; height:48px; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-family:"Shippori Mincho",serif; font-size:17px; color:var(--gold); border:1px solid var(--card-border); border-radius:50%; background:rgba(230,198,122,.08); }
+.top1 .rank-badge { background:linear-gradient(135deg,#f0d692,var(--gold-soft)); color:#1b1230; }
+.top2 .rank-badge, .top3 .rank-badge { background:rgba(230,198,122,.22); }
+.rank-move { font-size:11px; line-height:1.5; color:var(--text-dim); }
+.rank-move span { display:block; } .rank-move .up { color:#a8d8b0; } .rank-move .down { color:#d8a8b8; }
+.rank-body { flex:1; min-width:0; }
+.rank-sign { font-family:"Shippori Mincho",serif; font-size:17px; font-weight:500; }
+.rank-sign a { color:var(--gold); text-decoration:none; }
+.rank-sign .period { font-size:11px; color:var(--text-dim); margin-left:8px; }
+.rank-stars { font-size:13px; color:var(--gold); letter-spacing:.1em; margin:3px 0 4px; }
+.rank-theme { font-size:12.5px; color:var(--gold-soft); margin-bottom:4px; }
+.rank-comment { font-size:14px; line-height:1.9; }
+.rank-lucky { font-size:12px; color:var(--text-dim); margin-top:6px; display:flex; align-items:center; gap:6px; }
+.swatch { width:12px; height:12px; border-radius:50%; border:1.5px solid rgba(255,255,255,.55); }
+.week { width:100%; border-collapse:collapse; font-size:12.5px; line-height:1.7; }
+.week th, .week td { text-align:left; font-weight:400; padding:7px 6px 7px 0; border-bottom:1px solid rgba(169,163,194,.2); vertical-align:top; }
+.week th { white-space:nowrap; } .week thead { color:var(--text-dim); }
+.stale { display:none; text-align:center; font-size:12.5px; color:var(--gold-soft); margin-bottom:14px; }
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
 <main>
   <nav class="crumb"><a href="./">🌙 星詠み</a><span class="sep">›</span><span>今日の12星座ランキング</span></nav>
-
+  <p class="stale" id="stale">今日の分を準備しています。下は12月31日の結果です。</p>
+<div id="ranking">
   <header class="page-hero">
     <h1>今日の12星座ランキング</h1>
-    <p class="lead">12星座の今日の運勢を、1位から12位までランキング形式でお届けします。結果は毎日0時に更新。あなたの星座は今日、何位でしょうか?</p>
+    <p class="rank-date"><time datetime="2026-12-31">2026年12月31日（木）</time>の運勢</p>
   </header>
 
-  <p class="rank-date" id="rankDate"></p>
+  <section class="card sky">
+    <h2>今日の空</h2>
+    <p>今日の月は<strong>てんびん座</strong>にいます（下弦の半月のころ）。明日の19時ごろにさそり座へ移ります。</p>
+    <p>月と相性のよい角度にいる<strong>みずがめ座</strong>が1位。おひつじ座は月との角度がきつめなので、ゆっくり過ごしたい日です。</p>
+  </section>
 
-  <div id="rankList"></div>
-
-  <p class="seiza-note">下位の日は「充電日」のサイン。<br>名前と生年月日による、あなただけの詳しい運勢はトップページでどうぞ。</p>
-
-  <div class="cta-box">
-    <a class="cta" href="./">あなただけの運勢を占う →</a>
+  <div id="rankList">
+    <article class="card rank-card top1">
+      <div class="rank-side"><div class="rank-badge">1位</div><p class="rank-move">昨日 6位 <span class="up">↑5</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/mizugame.html">♒ みずがめ座</a><span class="period">1/20〜2/18</span></h2>
+        <p class="rank-stars" aria-label="5段階で4">★★★★☆</p>
+        <p class="rank-theme">今日のテーマ：学びと遠出</p>
+        <p class="rank-comment">遠くの予定を考えると元気が出ます。行きたい場所を三つ書き出すと、次の計画が動きます。土星のおかげで、地味な作業がきちんと積み上がります。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#F3F3F3"></span>ラッキーカラー：乳白（月の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card top2">
+      <div class="rank-side"><div class="rank-badge">2位</div><p class="rank-move">昨日 8位 <span class="up">↑6</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/ite.html">♐ いて座</a><span class="period">11/23〜12/21</span></h2>
+        <p class="rank-stars" aria-label="5段階で4">★★★★☆</p>
+        <p class="rank-theme">今日のテーマ：友人と仲間</p>
+        <p class="rank-comment">同じ趣味の人との縁が動きます。知っていることを惜しまず教えると、倍になって戻ります。木星の助けで、選べる道がひとつ増えそうです。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#AFAFB0"></span>ラッキーカラー：銀鼠（月の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card top3">
+      <div class="rank-side"><div class="rank-badge">3位</div><p class="rank-move">昨日 5位 <span class="up">↑2</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/shishi.html">♌ しし座</a><span class="period">7/23〜8/22</span></h2>
+        <p class="rank-stars" aria-label="5段階で4">★★★★☆</p>
+        <p class="rank-theme">今日のテーマ：会話と近場の移動</p>
+        <p class="rank-comment">何気ない雑談に手がかりがあります。いつもと違う道を通ると、話の種が見つかります。水星のおかげで、説明がすっと伝わります。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#6F4B3E"></span>ラッキーカラー：焦茶（土星の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">4位</div><p class="rank-move">昨日 7位 <span class="up">↑3</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/tenbin.html">♎ てんびん座</a><span class="period">9/23〜10/23</span></h2>
+        <p class="rank-stars" aria-label="5段階で4">★★★★☆</p>
+        <p class="rank-theme">今日のテーマ：自分自身</p>
+        <p class="rank-comment">自分の好みや直感がはっきりします。服でも昼食でも、人に合わせず自分で選ぶと調子が出ます。太陽が張り合う位置にいます。意地の張りすぎに気をつけて。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#1E50A2"></span>ラッキーカラー：瑠璃色（木星の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">5位</div><p class="rank-move">昨日 10位 <span class="up">↑5</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/futago.html">♊ ふたご座</a><span class="period">5/21〜6/21</span></h2>
+        <p class="rank-stars" aria-label="5段階で4">★★★★☆</p>
+        <p class="rank-theme">今日のテーマ：楽しみと恋</p>
+        <p class="rank-comment">好きという気持ちが伝わりやすくなります。ほめ言葉は思ったその場で伝えるのがいちばんです。火星が熱を上げる位置にいます。言い返す前に水を一杯。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#223A70"></span>ラッキーカラー：紺色（土星の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">6位</div><p class="rank-move">昨日 1位 <span class="down">↓5</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/sasori.html">♏ さそり座</a><span class="period">10/24〜11/22</span></h2>
+        <p class="rank-stars" aria-label="5段階で4">★★★★☆</p>
+        <p class="rank-theme">今日のテーマ：ひとりの時間</p>
+        <p class="rank-comment">片づけや締めくくりに向いています。終わったことに区切りをつけると、次の席が空きます。金星の応援で、好きな物とのめぐり合わせがよい時期です。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#38B48B"></span>ラッキーカラー：翡翠色（金星の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">7位</div><p class="rank-move">昨日 2位 <span class="down">↓5</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/otome.html">♍ おとめ座</a><span class="period">8/23〜9/22</span></h2>
+        <p class="rank-stars" aria-label="5段階で4">★★★★☆</p>
+        <p class="rank-theme">今日のテーマ：お金と持ち物</p>
+        <p class="rank-comment">手元にある物の価値に気づけます。財布の中のレシートを捨てるだけでも、気持ちが軽くなります。太陽が味方につき、前向きな気持ちを保てます。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#EE7800"></span>ラッキーカラー：橙色（太陽の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">8位</div><p class="rank-move">昨日 3位 <span class="down">↓5</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/oushi.html">♉ おうし座</a><span class="period">4/20〜5/20</span></h2>
+        <p class="rank-stars" aria-label="5段階で3">★★★☆☆</p>
+        <p class="rank-theme">今日のテーマ：段取りと習慣</p>
+        <p class="rank-comment">生活のリズムを整えやすい日です。頼まれごとは、引き受ける前に手持ちの予定を確認して。火星の勢いを借りて、後回しの用事に手をつけられます。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#E6B422"></span>ラッキーカラー：金色（太陽の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">9位</div><p class="rank-move">昨日 11位 <span class="up">↑2</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/uo.html">♓ うお座</a><span class="period">2/19〜3/20</span></h2>
+        <p class="rank-stars" aria-label="5段階で3">★★★☆☆</p>
+        <p class="rank-theme">今日のテーマ：信頼と深い話</p>
+        <p class="rank-comment">手放すものを選びやすくなります。昔の失敗を思い出したら、体を温めて早めに休んで。木星が大きく見せる位置にいます。うまい話は半分で聞いて。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#F09199"></span>ラッキーカラー：桃色（金星の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">10位</div><p class="rank-move">昨日 4位 <span class="down">↓6</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/yagi.html">♑ やぎ座</a><span class="period">12/22〜1/19</span></h2>
+        <p class="rank-stars" aria-label="5段階で3">★★★☆☆</p>
+        <p class="rank-theme">今日のテーマ：仕事と評価</p>
+        <p class="rank-comment">責任のある役が回ってきそうです。一人で抱えず、早い段階で助けを求めてください。土星が重しになる位置です。背負う荷物をひとつ減らして。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#F5B1AA"></span>ラッキーカラー：珊瑚色（火星の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">11位</div><p class="rank-move">昨日 9位 <span class="down">↓2</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/kani.html">♋ かに座</a><span class="period">6/22〜7/22</span></h2>
+        <p class="rank-stars" aria-label="5段階で2">★★☆☆☆</p>
+        <p class="rank-theme">今日のテーマ：家と休息</p>
+        <p class="rank-comment">身近な人との距離が近くなる日です。近い相手ほど言葉が強くなりがち。ひと呼吸置きましょう。水星が揺さぶる位置にいます。細かい数字は二度見て。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#B7282E"></span>ラッキーカラー：茜色（火星の色）</p>
+      </div>
+    </article>
+    <article class="card rank-card">
+      <div class="rank-side"><div class="rank-badge">12位</div><p class="rank-move">昨日 12位 <span>→</span></p></div>
+      <div class="rank-body">
+        <h2 class="rank-sign"><a href="seiza/ohitsuji.html">♈ おひつじ座</a><span class="period">3/21〜4/19</span></h2>
+        <p class="rank-stars" aria-label="5段階で2">★★☆☆☆</p>
+        <p class="rank-theme">今日のテーマ：一対一の関係</p>
+        <p class="rank-comment">人の力を借りるのに向いています。合わせすぎると夜に疲れが出ます。断る練習の日です。太陽とは角度がきつめ。体力の配分を考えて動きましょう。</p>
+        <p class="rank-lucky"><span class="swatch" style="background:#BBA1CB"></span>ラッキーカラー：藤色（木星の色）</p>
+      </div>
+    </article>
   </div>
+
+  <div class="cta-box"><a class="cta" href="./">名前と生年月日で占う →</a></div>
+
+  <section class="card how">
+    <h2>順位の決め方</h2>
+    <p>このランキングは、その日の正午に月・太陽・水星・金星・火星・木星・土星がどこにいるかを計算し、12星座それぞれとの角度に点をつけて決めています。</p>
+    <ul>
+      <li>西洋占星術で調和とされる角度（60度・120度）は追い風、緊張とされる角度（90度・180度）は向かい風として数えます。</li>
+      <li>毎日大きく動く月をいちばん重く見ています。月は2日半ほどで次の星座へ移るので、順位も日ごとに変わります。</li>
+      <li>「今日のテーマ」は、あなたの星座から数えて月が何番目の星座にいるかで決まります。</li>
+    </ul>
+    <p>今日の1位のみずがめ座は、月と土星の点が高くなりました。月との角度は約122度です。</p>
+    <p class="dim">点のつけ方は星詠みが独自に決めたものです。科学的な根拠はなく、娯楽としてお楽しみください。</p>
+  </section>
+
+  <section class="card how">
+    <h2>この1週間の上位</h2>
+    <table class="week"><thead><tr><th>日付</th><td>月の星座</td><td>1位・2位・3位</td></tr></thead><tbody><tr><th>12/30（水）</th><td>てんびん座</td><td>さそり座・おとめ座・おうし座</td></tr><tr><th>12/29（火）</th><td>おとめ座</td><td>やぎ座・さそり座・おうし座</td></tr><tr><th>12/28（月）</th><td>おとめ座</td><td>やぎ座・おとめ座・さそり座</td></tr><tr><th>12/27（日）</th><td>しし座</td><td>いて座・しし座・おひつじ座</td></tr><tr><th>12/26（土）</th><td>しし座</td><td>いて座・しし座・おとめ座</td></tr><tr><th>12/25（金）</th><td>かに座</td><td>さそり座・うお座・おとめ座</td></tr><tr><th>12/24（木）</th><td>かに座</td><td>さそり座・かに座・おうし座</td></tr></tbody></table>
+    <p class="dim">12月31日に順位の決め方を変えました。それより前の順位は、いまの決め方で計算し直したものです。</p>
+  </section>
+
+  <section class="card how" id="kaisetsu">
+    <h2>12星座の性格解説</h2>
+    <nav class="toc"><a href="seiza/ohitsuji.html">♈ おひつじ座</a><a href="seiza/oushi.html">♉ おうし座</a><a href="seiza/futago.html">♊ ふたご座</a><a href="seiza/kani.html">♋ かに座</a><a href="seiza/shishi.html">♌ しし座</a><a href="seiza/otome.html">♍ おとめ座</a><a href="seiza/tenbin.html">♎ てんびん座</a><a href="seiza/sasori.html">♏ さそり座</a><a href="seiza/ite.html">♐ いて座</a><a href="seiza/yagi.html">♑ やぎ座</a><a href="seiza/mizugame.html">♒ みずがめ座</a><a href="seiza/uo.html">♓ うお座</a></nav>
+  </section>
+</div>
 
   <footer>
     <nav class="footer-links">
@@ -106,109 +223,16 @@
     <p>※本サービスは娯楽を目的としたものであり、結果や効果を保証するものではありません。</p>
     <p>© 2026 星詠み</p>
   </footer>
-  <section class="card" id="geppan">
-    <h2 style="font-family:'Shippori Mincho',serif; font-size:17px; color:var(--gold-soft); text-align:center; letter-spacing:0.15em; margin-bottom:6px;">2026年8月の運勢</h2>
-    <p style="font-size:13px; line-height:2; color:var(--text-dim); text-align:center; margin-bottom:12px;">各星座の8月の全体運・恋愛運・仕事運・金運をくわしく解説しています。</p>
-    <nav class="toc" style="margin:10px 0 4px;"><a href="seiza/ohitsuji-202608.html">♈ おひつじ座</a><a href="seiza/oushi-202608.html">♉ おうし座</a><a href="seiza/futago-202608.html">♊ ふたご座</a><a href="seiza/kani-202608.html">♋ かに座</a><a href="seiza/shishi-202608.html">♌ しし座</a><a href="seiza/otome-202608.html">♍ おとめ座</a><a href="seiza/tenbin-202608.html">♎ てんびん座</a><a href="seiza/sasori-202608.html">♏ さそり座</a><a href="seiza/ite-202608.html">♐ いて座</a><a href="seiza/yagi-202608.html">♑ やぎ座</a><a href="seiza/mizugame-202608.html">♒ みずがめ座</a><a href="seiza/uo-202608.html">♓ うお座</a></nav>
-  </section>
-
-  <section class="card" id="kaisetsu">
-    <h2 style="font-family:'Shippori Mincho',serif; font-size:17px; color:var(--gold-soft); text-align:center; letter-spacing:0.15em; margin-bottom:6px;">12星座の性格解説</h2>
-    <p style="font-size:13px; line-height:2; color:var(--text-dim); text-align:center; margin-bottom:12px;">それぞれの星座の基本性格・恋愛・仕事・相性をくわしく解説しています。</p>
-    <nav class="toc" style="margin:10px 0 4px;"><a href="seiza/ohitsuji.html">♈ おひつじ座</a><a href="seiza/oushi.html">♉ おうし座</a><a href="seiza/futago.html">♊ ふたご座</a><a href="seiza/kani.html">♋ かに座</a><a href="seiza/shishi.html">♌ しし座</a><a href="seiza/otome.html">♍ おとめ座</a><a href="seiza/tenbin.html">♎ てんびん座</a><a href="seiza/sasori.html">♏ さそり座</a><a href="seiza/ite.html">♐ いて座</a><a href="seiza/yagi.html">♑ やぎ座</a><a href="seiza/mizugame.html">♒ みずがめ座</a><a href="seiza/uo.html">♓ うお座</a></nav>
-  </section>
-
 </main>
-
 <script src="assets/stars.js"></script>
 <script>
-"use strict";
-
-const SIGNS = [
-  ["おひつじ座", "♈", "3/21〜4/19"],
-  ["おうし座", "♉", "4/20〜5/20"],
-  ["ふたご座", "♊", "5/21〜6/21"],
-  ["かに座", "♋", "6/22〜7/22"],
-  ["しし座", "♌", "7/23〜8/22"],
-  ["おとめ座", "♍", "8/23〜9/22"],
-  ["てんびん座", "♎", "9/23〜10/23"],
-  ["さそり座", "♏", "10/24〜11/22"],
-  ["いて座", "♐", "11/23〜12/21"],
-  ["やぎ座", "♑", "12/22〜1/19"],
-  ["みずがめ座", "♒", "1/20〜2/18"],
-  ["うお座", "♓", "2/19〜3/20"]
-];
-
-const RANK_COMMENTS = [
-  "絶好調の1位!直感がすべて味方する日。迷ったら動いて正解です。",
-  "惜しくも2位。人からの引き立て運が抜群。頼られたら快く応えて吉。",
-  "表彰台の3位。コツコツ続けてきたことが評価されそうです。",
-  "安定の好調。丁寧なコミュニケーションがさらに運を伸ばします。",
-  "中の上の運気。新しいことを小さく始めるのに向いた日です。",
-  "穏やかな一日。いつも通りに過ごすのが一番の開運行動。",
-  "可もなく不可もなく。こまめな休憩で後半に運が上向きます。",
-  "少し慎重にいきたい日。確認をひとつ増やせば問題なしです。",
-  "焦りは禁物。今日は準備と整理に充てると明日がぐっと楽に。",
-  "言葉の行き違いに注意。ひと呼吸おいてから返事をどうぞ。",
-  "無理をしない日。好きなものに触れて心の充電を優先して。",
-  "今日は充電日。おいしいものと早めの睡眠が最強の開運術です。"
-];
-
-const RANK_STARS = [5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1];
-
-const COLORS = [
-  ["茜色", "#B7282E"], ["山吹色", "#F8B500"], ["若草色", "#A8C97F"],
-  ["瑠璃色", "#1E50A2"], ["藤色", "#BBA1CB"], ["珊瑚色", "#F5B1AA"],
-  ["翡翠色", "#38B48B"], ["金色", "#E6B422"], ["桃色", "#F09199"],
-  ["空色", "#A0D8EF"], ["銀鼠", "#AFAFB0"], ["菫色", "#7058A3"]
-];
-
-/* 32bitハッシュ(murmur3 finalizer)。Python側(monitor.py)と完全一致させること */
-function rankKey(seed, i) {
-  let x = (seed + Math.imul(i, 0x9E3779B9)) >>> 0;
-  x ^= x >>> 16;
-  x = Math.imul(x, 0x85EBCA6B) >>> 0;
-  x ^= x >>> 13;
-  x = Math.imul(x, 0xC2B2AE35) >>> 0;
-  x ^= x >>> 16;
-  return x >>> 0;
-}
-
-/* seed(YYYYMMDD)→ 星座インデックスの順位配列。検証用にwindowへ公開 */
-window.rankingForSeed = function (seed) {
-  const idx = SIGNS.map((_, i) => i);
-  idx.sort((a, b) => rankKey(seed, b) - rankKey(seed, a));
-  return idx;
-};
-
 (function () {
-  const now = new Date();
-  const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-  const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
-  document.getElementById("rankDate").textContent =
-    now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() +
-    "日(" + WEEKDAYS[now.getDay()] + ")の運勢";
-
-  const order = window.rankingForSeed(seed);
-  const list = document.getElementById("rankList");
-  order.forEach((signIdx, rank) => {
-    const [name, emoji, period] = SIGNS[signIdx];
-    const color = COLORS[rankKey(seed, 100 + signIdx) % COLORS.length];
-    const stars = "★".repeat(RANK_STARS[rank]) + "☆".repeat(5 - RANK_STARS[rank]);
-    const card = document.createElement("article");
-    card.className = "card rank-card" + (rank < 3 ? " top" + (rank + 1) : "");
-    card.innerHTML =
-      '<div class="rank-badge">' + (rank + 1) + '位</div>' +
-      '<div class="rank-body">' +
-        '<p class="rank-sign">' + emoji + ' ' + name +
-          '<span class="period">' + period + '</span></p>' +
-        '<p class="rank-stars">' + stars + '</p>' +
-        '<p class="rank-comment">' + RANK_COMMENTS[rank] + '</p>' +
-        '<p class="rank-lucky"><span class="swatch" style="background:' + color[1] + '"></span>' +
-          'ラッキーカラー: ' + color[0] + '</p>' +
-      '</div>';
-    list.appendChild(card);
-  });
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  if (today === "2026-12-31") return;
+  // 日付が変わったら、先に用意してある今日の分へ差し替える
+  fetch("data/ranking.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    document.getElementById("ranking").innerHTML = d.days[today].html;
+  }).catch(function () { document.getElementById("stale").style.display = "block"; });
 })();
 </script>
 </body>

@@ -78,7 +78,7 @@
 <script src="assets/stars.js"></script>
 <script>
 "use strict";
-/* 占い生成ロジックは post.html / monitor.py の generate_hoshiyomi_post と完全一致させること */
+/* 順位は data/ranking.json、タロットの選び方は post.html / monitor.py に合わせる */
 const SITE = "hoshiyomi365.com";
 
 const SIGNS = [
@@ -120,14 +120,21 @@ function rankKey(seed, i) {
   x ^= x >>> 16; return x >>> 0;
 }
 
+/* 今日の順位(星座番号の並び)。seiza.html と同じ data/ranking.json を使う */
+async function loadOrder(now) {
+  const p = n => String(n).padStart(2, "0");
+  const key = now.getFullYear() + "-" + p(now.getMonth() + 1) + "-" + p(now.getDate());
+  const res = await fetch("data/ranking.json", { cache: "no-cache" });
+  return (await res.json()).days[key].order;
+}
+
 /* その日のデータ(種別・表示要素・キャプション)を返す */
-function genDay(now) {
+function genDay(now, idx) {
   const seed = now.getFullYear()*10000 + (now.getMonth()+1)*100 + now.getDate();
   const wd = (now.getDay() + 6) % 7; // 月=0 … 日=6
   const m = now.getMonth()+1, d = now.getDate();
   const md = m + "/" + d;
   if (wd <= 4) {
-    const idx = SIGNS.map((_,i)=>i).sort((a,b)=>rankKey(seed,b)-rankKey(seed,a));
     const medals = ["🥇","🥈","🥉"];
     const top3 = [0,1,2].map(r => [medals[r], SIGNS[idx[r]][1], SIGNS[idx[r]][0]]);
     const capTop = [0,1,2].map(r => medals[r]+" "+SIGNS[idx[r]][0]).join("\n");
@@ -263,7 +270,14 @@ function wrapText(g, text, cx, y, maxW, lh) {
   const WEEKDAYS = ["日","月","火","水","木","金","土"];
   document.getElementById("dateLabel").textContent =
     now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日("+WEEKDAYS[now.getDay()]+")の分";
-  const day = genDay(now);
+  const isRank = now.getDay() >= 1 && now.getDay() <= 5;
+  let order = null;
+  try { if (isRank) order = await loadOrder(now); } catch (e) {
+    document.getElementById("caption").textContent = "今日の順位を読み込めませんでした。時間をおいて開き直してください。";
+    document.getElementById("dlBtn").style.display = document.getElementById("copyBtn").style.display = "none";
+    return;
+  }
+  const day = genDay(now, order);
   document.getElementById("caption").textContent = day.caption;
 
   // フォント確定後に描画(canvasは読み込み前だと標準フォントになる)
